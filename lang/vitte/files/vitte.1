@@ -1,0 +1,223 @@
+.TH VITTE 1 "2026-12-23" "Vitte @VERSION@" "User Commands"
+.SH NAME
+vitte \- Vitte native compiler and development toolchain
+.SH SYNOPSIS
+.B vitte
+.RI [ global-options ]
+.I command
+.RI [ arguments ]
+.SH DESCRIPTION
+.B vitte
+is the project-oriented command driver for the Vitte compiler. It creates,
+checks, builds, and runs projects; manages verified project dependencies; and
+starts the formatter, language server, and debugger frontend.
+.PP
+Native builds use QBE and the host C compiler, assembler, and linker. Run
+.B vitte doctor
+to verify the installation and run a temporary native compile smoke test.
+.SH COMMANDS
+.TP
+.BI help " [COMMAND]"
+Display general usage or usage for a command.
+.TP
+.B version
+Display the compiler version.
+.TP
+.BI new " NAME " [--lib]
+Create a project in a new directory.
+.TP
+.BI init " [NAME] " [--lib]
+Initialize the current directory as a project.
+.TP
+.BI build " [SOURCE ...]"
+Compile or link Vitte source files. A project manifest is used when present.
+.TP
+.BI run " [SOURCE ...]"
+Build and run a program. Program arguments follow
+.BR -- .
+.TP
+.BI check " [SOURCE ...]"
+Check source files using project settings. Use
+.B --all
+to check all configured project sources.
+.TP
+.BI test " [OPTIONS]"
+Run project tests. The complete compiler test suites require a source checkout.
+.TP
+.BI bench " [compiler]"
+Benchmark compiler phases or the runtime.
+.TP
+.BI fmt " [OPTIONS] [PATH ...]"
+Format Vitte
+.B .vit
+and
+.B .vitl
+files.
+.TP
+.BI lint " [SOURCE ...]"
+Run compiler semantic diagnostics.
+.TP
+.BI clean " [--release] [--dry-run]"
+Remove recorded project build outputs. Use
+.B --dry-run
+to preview removals.
+.TP
+.BI info " [--compiler|...]|NAME"
+Display toolchain or package information.
+.TP
+.B doctor
+Verify the compiler, backend, runtime, and native toolchain. Use
+.B --verbose
+for details.
+.TP
+.BI debug " [--backend NAME] [--dap]"
+Launch an installed debugger backend or the DAP adapter.
+.TP
+.BI explain " CODE"
+Describe a stable compiler diagnostic code.
+.TP
+.BI target " host|list|info"
+Show host and configured target mappings.
+.TP
+.BI env " [VITTE_VARIABLE]"
+Display Vitte environment settings.
+.TP
+.BI completion " SHELL"
+Write a completion definition for bash, zsh, fish, or PowerShell.
+.TP
+.BI emit-ir " [OPTIONS]"
+Emit QBE intermediate representation.
+.TP
+.BI add " NAME[@VERSION]"
+Add a registry dependency to the project.
+.TP
+.BI install " NAME[@VERSION]"
+Install a project dependency from the configured registry.
+.TP
+.BI remove " NAME"
+Remove a project dependency.
+.TP
+.BI uninstall " NAME"
+Remove a project dependency and dependencies that are no longer needed.
+.TP
+.BI update " [NAME]"
+Update locked dependency versions within project constraints.
+.TP
+.BI upgrade " [NAME]"
+Alias for
+.BR update .
+.TP
+.B fetch
+Download and install dependencies recorded in the lock file. Use
+.B --locked
+to require the lock file.
+.TP
+.BI download " NAME[@VERSION]"
+Download a verified package archive.
+.TP
+.BI search " [QUERY]"
+Search the configured Vitte package registry.
+.TP
+.B list
+List project-installed packages.
+.TP
+.BI verify " NAME"
+Verify installed package files and release integrity data.
+.TP
+.BI repair " NAME"
+Restore an installed package from the project lock file.
+.TP
+.BI registry " ACTION"
+Inspect or configure package registries.
+.TP
+.BI package " ACTION"
+Initialize, validate, build, test, publish, or inspect a Vitte package.
+.TP
+.B tree
+Show the locked dependency graph.
+.TP
+.B outdated
+Compare locked packages with the configured registry.
+.TP
+.BI publish " [--dry-run]"
+Prepare a Vitte package registry submission.
+.TP
+.BI cache " clean|list"
+Remove or inspect the local package cache.
+.TP
+.BI lsp " [--stdio]"
+Start the installed Language Server.
+.SH GLOBAL OPTIONS
+.TP
+.B -h, --help
+Display usage.
+.TP
+.B -V, --version
+Display the compiler version.
+.TP
+.BI --diagnostic-format " FORMAT"
+Select
+.BR text ,
+.BR simple ,
+.BR json ,
+.BR jsonl ,
+or
+.BR sarif
+diagnostics.
+.TP
+.BI --color " MODE"
+Select
+.BR auto ,
+.BR always ,
+or
+.B never
+for diagnostic color.
+.TP
+.BI --max-errors " N"
+Stop recording diagnostics after a positive error count.
+.SH PROJECT FILES
+Project dependencies are recorded in
+.B vitte.toml
+and pinned in
+.BR vitte.lock .
+Resolved package modules are placed under
+.BR .vitte/packages/ .
+Package installation does not execute downloaded package code.
+.SH ENVIRONMENT
+.TP
+.B VITTE_ROOT
+Override the location used to find Vitte runtime resources.
+.TP
+.B VITTE_HOME
+Set the user-level Vitte data location.
+.TP
+.B VITTE_QBE
+Select the QBE executable used for native code generation.
+.TP
+.B VITTE_CC
+Select the C compiler used to link native programs.
+.TP
+.B VITTE_TARGET
+Override the configured target at the low-level driver boundary.
+.TP
+.B VITTE_QBE_TARGET
+Override the QBE target at the low-level driver boundary.
+.SH FILES
+.TP
+.B ${prefix}/lib/vitte/
+Installed hosted runtime and package-manager support files.
+.TP
+.B ${prefix}/share/doc/vitte/
+Installed technical documentation.
+.TP
+.B ${prefix}/share/man/man1/vitte.1
+This manual page.
+.SH SEE ALSO
+.BR vittec (1)
+.PP
+The installed documentation includes
+.BR CLI_SYSTEM.md
+and
+.BR PACKAGE_MANAGER.md .
+.SH AUTHORS
+VitteFoundation and the Vitte contributors.

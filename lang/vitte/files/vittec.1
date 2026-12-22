@@ -1,0 +1,87 @@
+.TH VITTEC 1 "2026-12-23" "Vitte @VERSION@" "User Commands"
+.SH NAME
+vittec \- Vitte source compiler
+.SH SYNOPSIS
+.B vittec
+.RI [ --check | --editor-json | --emit-ir ]
+.RI [ -a " ARCH"]
+.RI [ -D " IDENT[:TYPE]=VALUE"]
+.RI [ -e " SYMBOL"]
+.RI [ -M " PATH"]
+.RI [ -m " SYMBOL"]
+.RI [ -o " OUTPUT"]
+.RI [ -v ]
+.I input.vit ...
+.SH DESCRIPTION
+.B vittec
+checks Vitte source and emits QBE intermediate representation. By default it
+emits QBE IR; use
+.B -o
+to select the output file. The
+.B vitte
+command driver is the normal interface for compiling, linking, running, and
+managing projects.
+.SH OPTIONS
+.TP
+.B -h
+Print compiler usage.
+.TP
+.B -v
+Print the compiler version and exit.
+.TP
+.B --check
+Validate input source without generating QBE IR.
+.TP
+.B --emit-ir
+Emit QBE intermediate representation. This is the default output mode.
+.TP
+.B --editor-json
+Validate source and write the compiler's semantic scope snapshot as JSON.
+.TP
+.BI -a " ARCH"
+Set the target architecture.
+.TP
+.BI -D " IDENT[:TYPE]=VALUE"
+Define a compile-time constant.
+.TP
+.BI -e " SYMBOL"
+Export a Vitte procedure using the specified C symbol name. This option may
+be repeated.
+.TP
+.BI -M " PATH"
+Set the module path prefix to remove from diagnostic paths.
+.TP
+.BI -m " SYMBOL"
+Set the symbol used for the hosted main procedure.
+.TP
+.BI -o " OUTPUT"
+Write output to the named file.
+.TP
+.BI --diagnostic-format " FORMAT"
+Select text, simple, JSON, or SARIF diagnostics.
+.TP
+.BI --color " MODE"
+Select auto, always, or never diagnostic color.
+.TP
+.BI --max-errors " N"
+Stop recording diagnostics after a positive error count.
+.SH INPUTS
+Provide one or more Vitte source files. Imported modules are resolved through
+the compiler's module search rules and the project package paths configured by
+the
+.B vitte
+driver.
+.SH EXIT STATUS
+The compiler returns a nonzero status when source validation or compilation
+fails. Diagnostics are written to standard error unless the selected output
+mode emits structured diagnostics.
+.SH SEE ALSO
+.BR vitte (1)
+.PP
+The installed documentation includes
+.BR TYPE_SYSTEM.md ,
+.BR DIAGNOSTICS_SYSTEM.md ,
+and
+.BR CLI_SYSTEM.md .
+.SH AUTHORS
+VitteFoundation and the Vitte contributors.

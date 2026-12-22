@@ -1,0 +1,51 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+
+PortSystem              1.0
+
+name                    vitte-qbe
+version                 1.3
+revision                0
+categories              devel
+supported_archs         arm64 x86_64
+maintainers             {@vitte-lang openmaintainer}
+license                 MIT
+
+description             QBE compiler backend used by Vitte
+long_description        QBE is a small compiler backend. This port supplies the \
+                        upstream QBE ${version} executable required by the Vitte CLI \
+                        for native code generation on macOS.
+homepage                https://c9x.me/compile/
+master_sites            https://c9x.me/compile/release/
+distname                qbe-${version}
+extract.suffix          .tar.xz
+
+checksums               rmd160  ef7beb0ca1e13c6bd52e4d667a29a4018cc92398 \
+                        sha256  d587905d620dc5e1d2bfa7c2cc642b9b837aa89a3188c6e37b53d756cf66e320 \
+                        size    281332
+
+compiler.c_standard     1999
+configure.compiler      clang
+use_configure           no
+build.target            qbe
+build.args-append       "CC=${configure.cc}" \
+                        "CFLAGS=${configure.cflags} ${configure.cppflags}" \
+                        "LDFLAGS=${configure.ldflags}"
+
+test.run                yes
+test.target             check
+test.args-append        {*}${build.args}
+
+destroot.target         install
+destroot.args-append    {*}${build.args} \
+                        DESTDIR=${destroot} \
+                        PREFIX=${prefix} \
+                        BINDIR=${prefix}/bin
+
+post-destroot {
+    xinstall -d ${destroot}${prefix}/share/licenses/vitte-qbe
+    xinstall -m 0644 ${worksrcpath}/LICENSE ${destroot}${prefix}/share/licenses/vitte-qbe/LICENSE
+}
+
+livecheck.type          regex
+livecheck.url           https://c9x.me/compile/releases.html
+livecheck.regex         {href=.*?qbe[._-]v?(\d+(?:\.\d+)+)\.t}

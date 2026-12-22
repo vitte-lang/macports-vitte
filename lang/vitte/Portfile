@@ -1,0 +1,105 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+
+PortSystem              1.0
+
+name                    vitte
+version                 1.0_12.2026_2
+revision                0
+categories              lang
+supported_archs         arm64 x86_64
+maintainers             {@vitte-lang openmaintainer}
+license                 {VFPL-1.0}
+
+description             Vitte systems programming language toolchain
+long_description        Vitte is a systems programming language with a native C compiler, \
+                        QBE code-generation backend, command-line package manager, \
+                        formatter, language server, debugger frontend, and hosted runtime.
+homepage                https://vitte-lang.org/
+
+# The upstream repository currently has no release tag or release archive.
+# This source snapshot is pinned to the immutable main-branch commit below.
+set git_commit          75ef13038aca3fd1d836380edc389bc26f9967f8
+master_sites            https://github.com/vitte-lang/vitte/archive/
+distname                ${git_commit}
+extract.suffix          .tar.gz
+worksrcdir              ${workpath}/vitte-${git_commit}
+
+checksums               rmd160  c96b661fa919b01f22b02dc68fac133ebec211c5 \
+                        sha256  d64d98ccd224b26992afe58433f78c6f3da2b871dddd2c9044044c06ee0530ed \
+                        size    16218552
+
+depends_run-append      port:vitte-qbe \
+                        port:python313 \
+                        port:openssl
+depends_build-append    port:vitte-qbe \
+                        port:python313 \
+                        port:openssl
+
+notes                   "Vitte's command driver uses python3 and openssl from PATH. If no Python 3 selector is configured, select the installed provider with: sudo port select --set python3 python313"
+
+compiler.c_standard     2011
+configure.compiler      clang
+use_configure           no
+build.target            all
+
+if {${build_arch} eq "arm64"} {
+    set vitte_arch aarch64
+} else {
+    set vitte_arch x86_64
+}
+
+build.args-append       ARCH=${vitte_arch} \
+                        "CC=${configure.cc}" \
+                        "CFLAGS=${configure.cflags} ${configure.cppflags}" \
+                        "LDFLAGS=${configure.ldflags}"
+
+# GitHub's generated source snapshot currently contains tracked build outputs.
+# Remove those outputs before building so only the checked-in source is used.
+pre-build {
+    system -W ${worksrcpath} ${build.cmd} clean {*}${build.args}
+}
+
+test.run                yes
+test.target             check
+test.args-append        {*}${build.args}
+
+destroot.target         install
+destroot.args-append    {*}${build.args} \
+                        DESTDIR=${destroot} \
+                        PREFIX=${prefix} \
+                        BINDIR=${prefix}/bin
+
+post-destroot {
+    xinstall -d ${destroot}${prefix}/share/man/man1
+    xinstall -m 0644 ${filespath}/vitte.1 ${destroot}${prefix}/share/man/man1/vitte.1
+    xinstall -m 0644 ${filespath}/vittec.1 ${destroot}${prefix}/share/man/man1/vittec.1
+    reinplace "s/@VERSION@/${version}/g" \
+        ${destroot}${prefix}/share/man/man1/vitte.1 \
+        ${destroot}${prefix}/share/man/man1/vittec.1
+
+    xinstall -d ${destroot}${prefix}/share/licenses/vitte
+    xinstall -m 0644 ${worksrcpath}/LICENSE ${destroot}${prefix}/share/licenses/vitte/LICENSE
+
+    # Generate completions from the CLI that was built from this source tree.
+    foreach {shell relative_path} {
+        bash share/bash-completion/completions/vitte
+        zsh share/zsh/site-functions/_vitte
+        fish share/fish/vendor_completions.d/vitte.fish
+    } {
+        set completion_path ${destroot}${prefix}/${relative_path}
+        xinstall -d [file dirname ${completion_path}]
+        set completion_text [exec ${worksrcpath}/.bin/vitte completion ${shell}]
+        set completion_file [open ${completion_path} w]
+        puts ${completion_file} ${completion_text}
+        close ${completion_file}
+        file attributes ${completion_path} -permissions 0644
+    }
+
+    # The upstream install target also copies editor integrations. MacPorts
+    # installs only the command-line toolchain, runtime, CLI, and documentation.
+    delete ${destroot}${prefix}/share/vitte/editors
+}
+
+livecheck.type          regex
+livecheck.url           https://raw.githubusercontent.com/vitte-lang/vitte/main/VERSION
+livecheck.regex         {([0-9][A-Za-z0-9._+-]+)}

@@ -1,0 +1,53 @@
+name: MacPorts build and install
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macports:
+    name: ${{ matrix.arch }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install MacPorts 2.12.7
+        uses: melusina-org/setup-macports@66fd4bdb47d9eb8033b1f2634479d1cc8c556b7f # v1
+        with:
+          parameters: .github/parameters/setup-macports.yaml
+          cache: disable
+
+      - name: Confirm native runner architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          actual="$(uname -m)"
+          case "$actual:$EXPECTED_ARCH" in
+            arm64:arm64|x86_64:x86_64) ;;
+            *) echo "Expected $EXPECTED_ARCH runner, got $actual" >&2; exit 1 ;;
+          esac
+          port version
+
+      - name: Register local overlay
+        run: ./scripts/setup.sh --apply
+
+      - name: Lint, build, install, smoke-test, and uninstall
+        env:
+          MACPORTS_TEST_NO_SUDO: '1'
+        run: ./scripts/test.sh --integration

@@ -1,0 +1,11 @@
+.DS_Store
+*.swp
+*.tmp
+*.log
+*.tar.gz
+*.tar.xz
+PortIndex.quick
+.venv/
+__pycache__/
+
+work
