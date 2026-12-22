@@ -18,15 +18,15 @@ homepage                https://vitte-lang.org/
 
 # The upstream repository currently has no release tag or release archive.
 # This source snapshot is pinned to the immutable main-branch commit below.
-set git_commit          75ef13038aca3fd1d836380edc389bc26f9967f8
+set git_commit          b6bae0af3315496fad1a513712fe809aedfbbb20
 master_sites            https://github.com/vitte-lang/vitte/archive/
 distname                ${git_commit}
 extract.suffix          .tar.gz
 worksrcdir              ${workpath}/vitte-${git_commit}
 
-checksums               rmd160  c96b661fa919b01f22b02dc68fac133ebec211c5 \
-                        sha256  d64d98ccd224b26992afe58433f78c6f3da2b871dddd2c9044044c06ee0530ed \
-                        size    16218552
+checksums               rmd160  9a4042c5de59c20e80fe2f917212ab308e5816ea \
+                        sha256  48466e91579f001faad1fb920f6d5290d7262416af4308a5dd335eef56edbcb7 \
+                        size    16219810
 
 depends_run-append      port:vitte-qbe \
                         port:python313 \
@@ -50,18 +50,20 @@ if {${build_arch} eq "arm64"} {
 
 build.args-append       ARCH=${vitte_arch} \
                         "CC=${configure.cc}" \
-                        "CFLAGS=${configure.cflags} ${configure.cppflags}" \
-                        "LDFLAGS=${configure.ldflags}"
+                        "CFLAGS=\"${configure.cflags} ${configure.cppflags} -std=c11 -D_XOPEN_SOURCE=700 -Iinclude -Wall -Wextra -Werror -pedantic -Wno-unused-parameter\"" \
+                        "LDFLAGS=\"${configure.ldflags}\""
 
 # GitHub's generated source snapshot currently contains tracked build outputs.
 # Remove those outputs before building so only the checked-in source is used.
 pre-build {
-    system -W ${worksrcpath} ${build.cmd} clean {*}${build.args}
+    system -W ${worksrcpath} "${build.cmd} clean"
 }
 
 test.run                yes
 test.target             check
 test.args-append        {*}${build.args}
+set vitte_developer_dir [exec /usr/bin/xcode-select -p]
+test.env-append          "PATH=${vitte_developer_dir}/usr/bin:${prefix}/bin:${prefix}/sbin:/bin:/sbin:/usr/bin:/usr/sbin"
 
 destroot.target         install
 destroot.args-append    {*}${build.args} \
@@ -70,6 +72,12 @@ destroot.args-append    {*}${build.args} \
                         BINDIR=${prefix}/bin
 
 post-destroot {
+    # Keep the optional package location available to the CLI without
+    # bundling Core, IO, Math, or other registry packages.
+    xinstall -d ${destroot}${prefix}/lib/vitte/package
+    xinstall -m 0644 ${filespath}/package-path-README.txt \
+        ${destroot}${prefix}/lib/vitte/package/README.txt
+
     xinstall -d ${destroot}${prefix}/share/man/man1
     xinstall -m 0644 ${filespath}/vitte.1 ${destroot}${prefix}/share/man/man1/vitte.1
     xinstall -m 0644 ${filespath}/vittec.1 ${destroot}${prefix}/share/man/man1/vittec.1

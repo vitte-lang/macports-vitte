@@ -2,7 +2,7 @@
 
 ## Source audit
 
-The Vitte Portfile pins the source snapshot at upstream commit `75ef13038aca3fd1d836380edc389bc26f9967f8`, whose `VERSION` file is `1.0_12.2026_2`. The pinned GitHub archive was downloaded from `https://github.com/vitte-lang/vitte/archive/75ef13038aca3fd1d836380edc389bc26f9967f8.tar.gz`; the Portfile records the SHA-256 digest, RMD160 digest, and exact byte size of that response.
+The Vitte Portfile pins the source snapshot at upstream commit `b6bae0af3315496fad1a513712fe809aedfbbb20`, whose `VERSION` file is `1.0_12.2026_2`. The pinned GitHub archive was downloaded from `https://github.com/vitte-lang/vitte/archive/b6bae0af3315496fad1a513712fe809aedfbbb20.tar.gz`; the Portfile records the SHA-256 digest, RMD160 digest, and exact byte size of that response.
 
 That GitHub snapshot contains checked-in build outputs. The Vitte Portfile runs the upstream `make clean` before building. It does not install or link a checked-in executable or object file. The source release archive currently has no Git tag/release asset suitable for the Portfile, so this is deliberately described as a commit snapshot.
 
@@ -10,13 +10,13 @@ QBE 1.3 comes from the official `https://c9x.me/compile/release/qbe-1.3.tar.xz` 
 
 ## Build mapping
 
-The Vitte Makefile's `ARCH` values are `aarch64` for Apple Silicon and `x86_64` for Intel. MacPorts calls Apple Silicon `arm64`; the Portfile maps that value to `aarch64`. C compiler, C flags, preprocessor flags, and linker flags come from MacPorts' configure variables. QBE is a run dependency for native user builds and a build dependency for the Vitte integration tests.
+The Vitte Makefile's `ARCH` values are `aarch64` for Apple Silicon and `x86_64` for Intel. MacPorts calls Apple Silicon `arm64`; the Portfile maps that value to `aarch64`. The Portfile preserves MacPorts' C compiler, optimization, preprocessor, SDK, architecture, and linker flags while adding the C11 standard, project include path, feature macro, and warning flags required by the upstream Makefile. QBE is a run dependency for native user builds and a build dependency for Vitte integration tests.
 
 The ports are native per-host builds. They do not produce Universal 2 binaries. The declared architectures are `arm64` and `x86_64`. CI uses `macos-15` and `macos-15-intel`; no broader macOS compatibility claim is made from those runs.
 
 ## Installed content
 
-The Vitte Portfile stages the upstream `make install` payload under `${destroot}${prefix}`, installs `vitte(1)` and `vittec(1)` manuals, generates bash/zsh/fish completions from the built CLI, installs the VFPL text, and removes `share/vitte/editors` in `post-destroot`. The Makefile install target does not stage the optional package source trees. The port depends on `vitte-qbe`, Python 3.13, and MacPorts' `openssl` shim (currently backed by OpenSSL 3). The CLI uses `python3` and `openssl` from `PATH`; users may need to select Python 3.13 with `port select`, and the Portfile does not change a pre-existing global selection. Tests must inspect the staged and installed payload to catch future changes to the upstream Makefile's install target.
+The Vitte Portfile stages the upstream `make install` payload under `${destroot}${prefix}`, creates the `${prefix}/lib/vitte/package` namespace with a README for the CLI's package-path check, installs `vitte(1)` and `vittec(1)` manuals, generates bash/zsh/fish completions from the built CLI, installs the VFPL text, and removes `share/vitte/editors` in `post-destroot`. The package namespace contains no Core, IO, Math, or other registry package. The Makefile install target does not stage optional package source trees. The port depends on `vitte-qbe`, Python 3.13, and MacPorts' `openssl` shim (currently backed by OpenSSL 3). The CLI uses `python3` and `openssl` from `PATH`; users may need to select Python 3.13 with `port select`, and the Portfile does not change a pre-existing global selection. Tests must inspect the staged and installed payload to catch future changes to the upstream Makefile's install target.
 
 ## Updating Vitte
 
@@ -32,9 +32,9 @@ Remote MacPorts sources commonly require an appropriately indexed and signed arc
 
 ## Tests and evidence
 
-`scripts/validate.sh` regenerates `PortIndex` with `portindex` and runs `port lint --nitpick` for both Portfiles. `scripts/test.sh` fetches, verifies checksums, and runs each port's MacPorts test phase. The `--integration` mode also runs the QBE test phase, installs Vitte in a disposable MacPorts installation, runs `vitte doctor`, compiles and executes a native smoke program, downloads Core into a temporary project, tests package update/list/import/uninstall, inspects the installed file list, and uninstalls Vitte. It verifies the installed manual pages and shell completions and checks that editor integrations and optional package trees are absent.
+`scripts/validate.sh` regenerates `PortIndex` with `portindex` and runs `port lint --nitpick` for both Portfiles. `scripts/test.sh` fetches, verifies checksums, and runs each port's MacPorts test phase. The Vitte test phase puts the active Xcode Developer Directory first on `PATH` so LLDB tools are selected from one toolchain. The `--integration` mode also runs the QBE test phase, installs and exercises `port upgrade vitte` against the same source pin, runs `vitte doctor`, compiles and executes a native smoke program, downloads Core into a temporary project, tests package update/list/import/uninstall, inspects the installed file list, and uninstalls and reinstalls Vitte. The same-version `port upgrade` check verifies MacPorts' up-to-date path; it does not simulate a new Vitte version. The script verifies the installed manual pages and shell completions and checks that editor integrations and optional package trees are absent.
 
-The Vitte upstream `make check` suite was run from a clean extraction of the pinned archive on macOS ARM64 with the host's QBE 1.3. It passed 21 suites with 0 failures, 0 skipped suites, and 0 timeouts. This does not substitute for MacPorts `port lint`, MacPorts installation, or Intel CI results. The GitHub Actions workflow is the source of truth for those platform results.
+On 2026-12-23, the final MacPorts integration ran in an isolated MacPorts 2.12.7 prefix on macOS 26.7.4 ARM64, with Homebrew also present on the host. Both Portfiles passed `port lint --nitpick` with 0 warnings; QBE's test phase and Vitte's `make check` passed, with all 21 Vitte suites passing and 0 failures, skips, timeouts, crashes, or errors. The test then verified `vitte doctor`, native compile/run, the Core package-manager flow, installed file contents, upgrade handling, uninstall, and reinstall. The PATH put the MacPorts prefix before Homebrew. This is native ARM64 evidence only. Intel and macOS 15 compatibility depend on the GitHub Actions matrix, and no other macOS release is claimed.
 
 ## Preparing a MacPorts contribution
 

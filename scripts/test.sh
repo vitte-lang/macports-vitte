@@ -42,6 +42,7 @@ case $mode in
         port_cmd checksum vitte
         port_cmd test vitte
         port_cmd install vitte
+        port_cmd upgrade vitte
 
         vitte_command=$macports_prefix/bin/vitte
         if [ ! -x "$vitte_command" ]; then
@@ -96,10 +97,14 @@ VITTE
         contents=$("$port_command" contents vitte)
         case $contents in
             *'/share/vitte/editors/'*|*'/share/vitte/editors') echo 'test.sh: editor files were installed.' >&2; exit 1 ;;
-            *'/lib/vitte/package/'*|*'/share/vitte/package/'*|*'/lib/vitte/packages/'*|*'/share/vitte/packages/'*) echo 'test.sh: optional Vitte packages were installed.' >&2; exit 1 ;;
             *'/share/man/man1/vitte.1'*) ;;
             *) echo 'test.sh: vitte(1) manual was not installed.' >&2; exit 1 ;;
         esac
+        optional_package_files=$(printf '%s\n' "$contents" | sed -nE '/\/(lib\/vitte\/package|lib\/vitte\/packages|share\/vitte\/package|share\/vitte\/packages|share\/vitte\/modules)\//p' | grep -v '/README.txt$' || true)
+        if [ -n "$optional_package_files" ]; then
+            echo "test.sh: optional Vitte package files were installed: $optional_package_files" >&2
+            exit 1
+        fi
         case $contents in *'/share/man/man1/vittec.1'*) ;; *) echo 'test.sh: vittec(1) manual was not installed.' >&2; exit 1 ;; esac
         case $contents in
             *'/share/bash-completion/completions/vitte'*) ;;
@@ -113,7 +118,13 @@ VITTE
             echo 'test.sh: Vitte remains installed after uninstall.' >&2
             exit 1
         fi
-        echo 'MacPorts install, doctor, native compile/run, Core package-manager flow, contents, and uninstall passed.'
+        port_cmd install vitte
+        port_cmd uninstall vitte
+        if "$port_command" installed vitte 2>/dev/null | grep -Eq 'vitte @'; then
+            echo 'test.sh: Vitte remains installed after reinstall/uninstall.' >&2
+            exit 1
+        fi
+        echo 'QBE/Vitte tests, install/upgrade, doctor, native compile/run, Core package-manager flow, contents, uninstall, and reinstall passed.'
         ;;
     *)
         echo "Usage: $0 [unit|--integration]" >&2
