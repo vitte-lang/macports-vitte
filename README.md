@@ -66,7 +66,7 @@ cd macports-vitte
 sudo port upgrade vitte
 ```
 
-`update.sh` requires a clean `main` branch and uses `git pull --ff-only`. It does not publish changes. When the Vitte project updates its upstream pin, maintainers can run `./scripts/generate-portfile.sh` with MacPorts installed; the script reads the current upstream commit and version, downloads the immutable GitHub archive, computes its checksums and size, updates the Portfile, and regenerates `PortIndex`.
+`update.sh` requires a clean `main` branch and uses `git pull --ff-only`. It does not publish changes. `./scripts/generate-portfile.sh` defaults to upstream `main`; pass `--source-ref COMMIT_OR_TAG` to pin a specific published commit or tag. It resolves the ref to an immutable commit, reads that commit's `VERSION`, downloads its GitHub archive, computes the checksums and size, updates the Portfile, and regenerates `PortIndex`. The current `1.0_12.2026_3` pin is upstream commit `5aef2301e69faefe4c10c630d25e0092db7232e2`.
 
 ## Uninstall
 

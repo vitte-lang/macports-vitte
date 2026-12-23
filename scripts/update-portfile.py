@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import argparse
 import json
 import os
 import pathlib
@@ -11,11 +12,12 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PORTFILE = ROOT / "lang" / "vitte" / "Portfile"
-API_URL = "https://api.github.com/repos/vitte-lang/vitte/commits/main"
+API_BASE = "https://api.github.com/repos/vitte-lang/vitte/commits/"
 RAW_BASE = "https://raw.githubusercontent.com/vitte-lang/vitte"
 ARCHIVE_BASE = "https://github.com/vitte-lang/vitte/archive"
 
@@ -40,10 +42,19 @@ def replace_once(contents: str, pattern: str, replacement: str, label: str) -> s
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--source-ref",
+        default="main",
+        help="upstream Vitte branch, tag, or commit to pin (default: main)",
+    )
+    args = parser.parse_args()
+
     if not shutil_which("portindex"):
         raise RuntimeError("portindex was not found; install MacPorts before updating")
 
-    commit_info = json.loads(get(API_URL))
+    source_ref = urllib.parse.quote(args.source_ref, safe="")
+    commit_info = json.loads(get(f"{API_BASE}{source_ref}"))
     commit = commit_info.get("sha", "")
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise RuntimeError("GitHub did not return a full immutable commit identifier")

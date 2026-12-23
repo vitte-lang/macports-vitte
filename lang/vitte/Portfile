@@ -3,7 +3,7 @@
 PortSystem              1.0
 
 name                    vitte
-version                 1.0_12.2026_2
+version                 1.0_12.2026_3
 revision                0
 categories              lang
 supported_archs         arm64 x86_64
@@ -18,15 +18,15 @@ homepage                https://vitte-lang.org/
 
 # The upstream repository currently has no release tag or release archive.
 # This source snapshot is pinned to the immutable main-branch commit below.
-set git_commit          b6bae0af3315496fad1a513712fe809aedfbbb20
+set git_commit          5aef2301e69faefe4c10c630d25e0092db7232e2
 master_sites            https://github.com/vitte-lang/vitte/archive/
 distname                ${git_commit}
 extract.suffix          .tar.gz
 worksrcdir              ${workpath}/vitte-${git_commit}
 
-checksums               rmd160  9a4042c5de59c20e80fe2f917212ab308e5816ea \
-                        sha256  48466e91579f001faad1fb920f6d5290d7262416af4308a5dd335eef56edbcb7 \
-                        size    16219810
+checksums               rmd160  e209dc4bd7e16da7ddc5e47f403d9dbb4264398f \
+                        sha256  56a08c5287b1e5c5d4582e2945150a32ac992bc20330657b3671c21372091544 \
+                        size    16235421
 
 depends_run-append      port:vitte-qbe \
                         port:python313 \

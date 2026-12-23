@@ -2,7 +2,7 @@
 
 ## Source audit
 
-The Vitte Portfile pins the source snapshot at upstream commit `b6bae0af3315496fad1a513712fe809aedfbbb20`, whose `VERSION` file is `1.0_12.2026_2`. The pinned GitHub archive was downloaded from `https://github.com/vitte-lang/vitte/archive/b6bae0af3315496fad1a513712fe809aedfbbb20.tar.gz`; the Portfile records the SHA-256 digest, RMD160 digest, and exact byte size of that response.
+The Vitte Portfile pins the source snapshot at upstream commit `5aef2301e69faefe4c10c630d25e0092db7232e2`, whose `VERSION` file is `1.0_12.2026_3`. The pinned GitHub archive was downloaded from `https://github.com/vitte-lang/vitte/archive/5aef2301e69faefe4c10c630d25e0092db7232e2.tar.gz`; the Portfile records the SHA-256 digest, RMD160 digest, and exact byte size of that response.
 
 That GitHub snapshot contains checked-in build outputs. The Vitte Portfile runs the upstream `make clean` before building. It does not install or link a checked-in executable or object file. The source release archive currently has no Git tag/release asset suitable for the Portfile, so this is deliberately described as a commit snapshot.
 
@@ -20,7 +20,11 @@ The Vitte Portfile stages the upstream `make install` payload under `${destroot}
 
 ## Updating Vitte
 
-`scripts/generate-portfile.sh` fetches the current upstream `main` commit through GitHub's public API, reads `VERSION` at that same commit, downloads the commit archive over HTTPS, calculates SHA-256, RMD160, and byte size, updates the pin and invokes MacPorts `portindex`. Review the diff, run `scripts/validate.sh`, then run `scripts/test.sh` on the supported runners before publishing the overlay change.
+`scripts/generate-portfile.sh` defaults to the current upstream `main` commit; `--source-ref COMMIT_OR_TAG` selects an explicit upstream ref. The script resolves the ref through GitHub's public API, reads `VERSION` at that exact commit, downloads the commit archive over HTTPS, calculates SHA-256, RMD160, and byte size, updates the pin, and invokes MacPorts `portindex`. Review the diff, run `scripts/validate.sh`, then run `scripts/test.sh` on the supported runners before publishing the overlay change. Version `1.0_12.2026_3` is pinned with:
+
+```sh
+./scripts/generate-portfile.sh --source-ref 5aef2301e69faefe4c10c630d25e0092db7232e2
+```
 
 Do not use the script to update a non-clean or unpublished local Vitte source tree. It only tracks public upstream `main`.
 
@@ -36,7 +40,9 @@ Remote MacPorts sources commonly require an appropriately indexed and signed arc
 
 On 2026-12-23, the final MacPorts integration ran in an isolated MacPorts 2.12.7 prefix on macOS 26.7.4 ARM64, with Homebrew also present on the host. Both Portfiles passed `port lint --nitpick` with 0 warnings; QBE's test phase and Vitte's `make check` passed, with all 21 Vitte suites passing and 0 failures, skips, timeouts, crashes, or errors. The test then verified `vitte doctor`, native compile/run, the Core package-manager flow, installed file contents, upgrade handling, uninstall, and reinstall. The PATH put the MacPorts prefix before Homebrew.
 
-GitHub Actions run [51198142041](https://github.com/vitte-lang/macports-vitte/actions/runs/51198142041) completed successfully on both native runners: `macos-15` ARM64 and `macos-15-intel` x86_64. Each runner installed MacPorts 2.12.7, linted and built both ports, ran the port tests, installed Vitte, smoke-tested it, and uninstalled it. Together, the local integration and CI validate these specific macOS images and architectures. They do not establish compatibility with every macOS release.
+GitHub Actions run [51198142041](https://github.com/vitte-lang/macports-vitte/actions/runs/51198142041) completed successfully on both native runners: `macos-15` ARM64 and `macos-15-intel` x86_64. That run validated the previous `_2` pin.
+
+On 2026-12-23, the same isolated MacPorts 2.12.7 prefix was used to test the updated `1.0_12.2026_3` pin on macOS 26.7.4 ARM64. Both Portfiles passed `port lint --nitpick` with 0 warnings, QBE and Vitte port tests passed, `vitte --version` reported `vittec 1.0_12.2026_3`, and `vitte doctor`, native compile/run, the Core package-manager flow, upgrade handling, uninstall, and reinstall all passed. GitHub Actions for the `_3` pin is triggered by the packaging commit. Architecture evidence applies only to the specific runners that complete successfully; it does not establish compatibility with every macOS release.
 
 ## Preparing a MacPorts contribution
 
